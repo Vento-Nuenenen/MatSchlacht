@@ -5612,16 +5612,16 @@
         },
         {
             "name": "spatie/laravel-permission",
-            "version": "8.5.2",
+            "version": "8.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-permission.git",
-                "reference": "1e905c16f0ef7f1c73f416f77165526a476d139c"
+                "reference": "f482232774a94801b3c5a963a794fdbb0da0a70b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-permission/zipball/1e905c16f0ef7f1c73f416f77165526a476d139c",
-                "reference": "1e905c16f0ef7f1c73f416f77165526a476d139c",
+                "url": "https://api.github.com/repos/spatie/laravel-permission/zipball/f482232774a94801b3c5a963a794fdbb0da0a70b",
+                "reference": "f482232774a94801b3c5a963a794fdbb0da0a70b",
                 "shasum": ""
             },
             "require": {
@@ -5688,7 +5688,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-permission/issues",
-                "source": "https://github.com/spatie/laravel-permission/tree/8.5.2"
+                "source": "https://github.com/spatie/laravel-permission/tree/8.6.0"
             },
             "funding": [
                 {
@@ -5696,7 +5696,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-30T11:50:46+00:00"
+            "time": "2026-12-07T16:06:38+00:00"
         },
         {
             "name": "spatie/php-attribute-reader",
