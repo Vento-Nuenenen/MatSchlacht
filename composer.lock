@@ -850,16 +850,16 @@
         },
         {
             "name": "firebase/php-jwt",
-            "version": "v7.3.0",
+            "version": "v7.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/googleapis/php-jwt.git",
-                "reference": "80013d089d8de1b69c8cf4b495d44c11738d8ef3"
+                "reference": "3fa0862d301f0a84395ae359332315206ae64bf3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/googleapis/php-jwt/zipball/80013d089d8de1b69c8cf4b495d44c11738d8ef3",
-                "reference": "80013d089d8de1b69c8cf4b495d44c11738d8ef3",
+                "url": "https://api.github.com/repos/googleapis/php-jwt/zipball/3fa0862d301f0a84395ae359332315206ae64bf3",
+                "reference": "3fa0862d301f0a84395ae359332315206ae64bf3",
                 "shasum": ""
             },
             "require": {
@@ -918,9 +918,9 @@
             ],
             "support": {
                 "issues": "https://github.com/googleapis/php-jwt/issues",
-                "source": "https://github.com/googleapis/php-jwt/tree/v7.3.0"
+                "source": "https://github.com/googleapis/php-jwt/tree/v7.3.1"
             },
-            "time": "2026-12-09T00:57:42+00:00"
+            "time": "2026-12-16T02:48:32+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -5412,21 +5412,21 @@
         },
         {
             "name": "socialiteproviders/microsoft",
-            "version": "4.10.0",
+            "version": "4.14.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SocialiteProviders/Microsoft.git",
-                "reference": "e86ad86734df16a54d869b21103b9e2ec3842000"
+                "reference": "7e270e8bcc0916c66954011c1579848b602ecb1b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SocialiteProviders/Microsoft/zipball/e86ad86734df16a54d869b21103b9e2ec3842000",
-                "reference": "e86ad86734df16a54d869b21103b9e2ec3842000",
+                "url": "https://api.github.com/repos/SocialiteProviders/Microsoft/zipball/7e270e8bcc0916c66954011c1579848b602ecb1b",
+                "reference": "7e270e8bcc0916c66954011c1579848b602ecb1b",
                 "shasum": ""
             },
             "require": {
                 "firebase/php-jwt": "^7.0",
-                "php": "^8.0",
+                "php": "^8.1",
                 "socialiteproviders/manager": "^4.4"
             },
             "type": "library",
@@ -5458,7 +5458,7 @@
                 "issues": "https://github.com/socialiteproviders/providers/issues",
                 "source": "https://github.com/socialiteproviders/providers"
             },
-            "time": "2026-07-21T22:20:53+00:00"
+            "time": "2026-12-13T06:18:48+00:00"
         },
         {
             "name": "spatie/laravel-model-states",
