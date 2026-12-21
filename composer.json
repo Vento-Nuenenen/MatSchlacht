@@ -10,7 +10,6 @@
     ],
     "require": {
         "php": "^8.4",
-        "elibyy/tcpdf-laravel": "^13.0",
         "laravel/chisel": "^0.1.1",
         "laravel/framework": "^13.31",
         "laravel/socialite": "^5.31",
@@ -18,11 +17,12 @@
         "laravel/ui": "^4.6",
         "league/flysystem-aws-s3-v3": "^3.35",
         "league/flysystem-ftp": "^3.35",
-        "microsoft/microsoft-graph": "^3.6",
+        "microsoft/microsoft-graph": "^3.13",
         "plesk/ext-laravel-integration": "^8.0",
         "socialiteproviders/microsoft": "^4.10",
         "spatie/laravel-model-states": "^2.14",
-        "spatie/laravel-permission": "^8.3"
+        "spatie/laravel-permission": "^8.6",
+        "tecnickcom/tc-lib-pdf": "^8.48"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^4.4",
@@ -52,6 +52,9 @@
         }
     },
     "scripts": {
+        "tc-lib-pdf-fonts": [
+            "@php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php"
+        ],
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
@@ -84,9 +87,14 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@tc-lib-pdf-fonts"
+        ],
+        "post-install-cmd": [
+            "@tc-lib-pdf-fonts"
         ],
         "post-update-cmd": [
+            "@tc-lib-pdf-fonts",
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
             "@php artisan boost:update --ansi",
             "@php artisan ide-helper:generate",

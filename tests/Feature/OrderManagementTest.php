@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Item;
+use App\Models\ItemCollection;
 use App\Models\ItemGroup;
 use App\Models\Order;
 use App\Models\User;
@@ -190,6 +191,34 @@ test('the order sheet pdf can only be exported for accepted orders', function (s
     'accepted' => [Accepted::class, true],
     'committed' => [Committed::class, false],
 ]);
+
+test('the order sheet spans multiple pages for a long item list', function () {
+    $order = managedOrder(Accepted::class);
+    $collection = ItemCollection::factory()->create([
+        'name' => 'Materialkollektion '.str_repeat('Zeltausrüstung ', 12),
+    ]);
+    $order->itemCollections()->attach($collection);
+
+    foreach (Item::factory()->count(40)->create() as $item) {
+        $order->orderedItems()->create([
+            'item_id' => $item->id,
+            'quantity' => 1,
+            'delivered' => false,
+            'returned' => 0,
+            'repair' => 0,
+            'broken' => 0,
+        ]);
+    }
+
+    $response = $this->actingAs($this->materialwart)
+        ->get(route('orders.manage.order-pdf', $order));
+
+    $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    $pdf = $response->getContent();
+
+    expect($pdf)->toStartWith('%PDF');
+    expect(preg_match_all('/\/Type\s*\/Page\b/', $pdf))->toBe(2);
+});
 
 test('the return sheet pdf can only be exported for delivered orders', function (string $state, bool $isExportable) {
     $order = managedOrder($state);

@@ -3,7 +3,6 @@
 namespace App\Services\Pdf;
 
 use App\Models\Order;
-use Elibyy\TCPDF\Facades\TCPDF;
 
 class PackingListPdf extends OrderPdfDocument
 {
@@ -28,8 +27,18 @@ class PackingListPdf extends OrderPdfDocument
         );
 
         if ($itemsWithContents->isEmpty()) {
-            TCPDF::SetFont('helvetica', 'I', 10);
-            TCPDF::Cell(180, 10, __('Keine Materialien mit Inhalten in dieser Bestellung gefunden.'), 0, 1, 'L');
+            $this->pdf->setFont('helvetica', 'I', 10);
+            $this->pdf->renderTextCell(
+                __('Keine Materialien mit Inhalten in dieser Bestellung gefunden.'),
+                15,
+                $this->pdf->currentY(),
+                180,
+                10,
+                'L',
+                'C',
+                clip: true,
+                fit: true,
+            );
 
             return;
         }
@@ -41,25 +50,30 @@ class PackingListPdf extends OrderPdfDocument
 
         $this->pdf->renderTableHeader($columns);
 
-        TCPDF::SetFont('helvetica', '', 10);
         $fill = false;
 
         foreach ($itemsWithContents as $orderedItem) {
             $this->pdf->checkPageBreak(250, $columns);
 
-            TCPDF::SetFont('helvetica', 'B', 10);
-            TCPDF::SetFillColor(245, 245, 245);
-            TCPDF::Cell(150, 7, ' '.$orderedItem->item->name, 1, 0, 'L', true);
-            TCPDF::Cell(30, 7, $orderedItem->quantity, 1, 1, 'C', true);
+            $this->pdf->renderTableRow(
+                $columns,
+                [$orderedItem->item->name, $orderedItem->quantity],
+                backgroundColor: 'rgb(245,245,245)',
+                fontStyle: 'B',
+            );
 
-            TCPDF::SetFont('helvetica', '', 9);
             foreach ($orderedItem->item->contents as $content) {
                 $this->pdf->checkPageBreak(250, $columns);
-                TCPDF::Cell(150, 6, '    - '.$content->name, 1, 0, 'L', $fill);
-                TCPDF::Cell(30, 6, $content->quantity, 1, 1, 'C', $fill);
+                $this->pdf->renderTableRow(
+                    $columns,
+                    ['    - '.$content->name, $content->quantity],
+                    height: 6,
+                    backgroundColor: $fill ? 'rgb(250,250,250)' : null,
+                    fontSizes: [9, 9],
+                );
                 $fill = ! $fill;
             }
-            TCPDF::Ln(2);
+            $this->pdf->advanceY(2);
         }
     }
 }

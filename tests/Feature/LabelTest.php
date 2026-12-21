@@ -28,10 +28,14 @@ test('labels for a storage unit and its contents are printed as pdf', function (
 test('labels for selected items are printed as pdf', function () {
     $items = Item::factory()->count(30)->create();
 
-    $this->actingAs($this->leader)
+    $response = $this->actingAs($this->leader)
         ->get(route('labels.items', ['items' => $items->pluck('id')->all()]))
         ->assertOk()
         ->assertHeader('Content-Type', 'application/pdf');
+
+    $pdf = $response->getContent();
+    expect($pdf)->toStartWith('%PDF');
+    expect(preg_match_all('/\/Type\s*\/Page\b/', $pdf))->toBe(2);
 });
 
 test('printing item labels requires a selection', function () {

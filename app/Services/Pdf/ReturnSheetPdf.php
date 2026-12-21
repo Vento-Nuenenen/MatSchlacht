@@ -3,7 +3,6 @@
 namespace App\Services\Pdf;
 
 use App\Models\Order;
-use Elibyy\TCPDF\Facades\TCPDF;
 
 class ReturnSheetPdf extends OrderPdfDocument
 {
@@ -33,17 +32,16 @@ class ReturnSheetPdf extends OrderPdfDocument
 
         $this->pdf->renderTableHeader($columns);
 
-        TCPDF::SetFont('helvetica', '', 10);
         $fill = false;
         foreach ($order->orderedItems as $index => $orderedItem) {
             $this->pdf->checkPageBreak(250, $columns);
-
-            TCPDF::SetFillColor(250, 250, 250);
-            TCPDF::Cell(12, 7, $index + 1, 1, 0, 'C', $fill);
-            TCPDF::Cell(88, 7, ' '.$orderedItem->item->name, 1, 0, 'L', $fill);
-            TCPDF::Cell(25, 7, $orderedItem->delivered, 1, 0, 'C', $fill);
-            TCPDF::Cell(25, 7, '', 1, 0, 'C', $fill);
-            TCPDF::Cell(30, 7, '', 1, 1, 'C', $fill);
+            $this->pdf->renderTableRow($columns, [
+                $index + 1,
+                $orderedItem->item->name,
+                $orderedItem->delivered,
+                '',
+                '',
+            ], backgroundColor: $fill ? 'rgb(250,250,250)' : null);
             $fill = ! $fill;
         }
 

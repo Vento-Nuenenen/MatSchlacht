@@ -6,7 +6,6 @@ use App\Models\Order;
 use App\Models\OrderedItem;
 use App\Models\StorageUnit;
 use App\Services\ComponentManager;
-use Elibyy\TCPDF\Facades\TCPDF;
 use Illuminate\Support\Collection;
 
 class OrderSheetPdf extends OrderPdfDocument
@@ -32,7 +31,6 @@ class OrderSheetPdf extends OrderPdfDocument
         $this->begin(__('Auftragsliste'), __('Auftragsliste'), $order);
 
         $this->pdf->renderSectionTitle(__('Materialkollektionen'));
-        TCPDF::SetFont('helvetica', '', 10);
 
         if ($order->itemCollections->isNotEmpty()) {
             $collections = $order->itemCollections->groupBy('id')->map(function ($group): string {
@@ -40,11 +38,13 @@ class OrderSheetPdf extends OrderPdfDocument
 
                 return $count > 1 ? $group->first()->name.' ('.$count.'x)' : (string) $group->first()->name;
             })->implode(', ');
-            TCPDF::MultiCell(0, 7, $collections, 0, 'L');
+            $this->pdf->renderFlowingText($collections, 15, 180);
         } else {
-            TCPDF::Cell(0, 7, __('Es wurden keine Materialkollektionen angefordert.'), 0, 1, 'L');
+            $this->pdf->setFont('helvetica', '', 10);
+            $this->pdf->renderTextCell(__('Es wurden keine Materialkollektionen angefordert.'), 15, $this->pdf->currentY(), 180, 7, 'L', 'C');
+            $this->pdf->advanceY(7);
         }
-        TCPDF::Ln(5);
+        $this->pdf->advanceY(5);
 
         $this->pdf->renderSectionTitle(__('Ausgegebene Materialien'));
 
@@ -67,26 +67,26 @@ class OrderSheetPdf extends OrderPdfDocument
 
         $this->pdf->renderTableHeader($columns);
 
-        TCPDF::SetFont('helvetica', '', 10);
         $fill = false;
         $orderedItems = $isStorageEnabled ? $this->sortByStoragePath($order->orderedItems) : $order->orderedItems->values();
-        $pdf = TCPDF::getFacadeRoot();
 
         foreach ($orderedItems as $index => $orderedItem) {
             $this->pdf->checkPageBreak(250, $columns);
 
-            TCPDF::SetFillColor(250, 250, 250);
-            TCPDF::Cell($columns[0]['width'], 7, $index + 1, 1, 0, 'C', $fill);
-            $pdf->Cell($columns[1]['width'], 7, ' '.$orderedItem->item->name, 1, 0, 'L', $fill, '', 1);
-
+            $values = [$index + 1, $orderedItem->item->name];
             if ($isStorageEnabled) {
-                TCPDF::SetFont('helvetica', '', 8);
-                $pdf->Cell($columns[2]['width'], 7, ' '.$this->storageLabel($orderedItem), 1, 0, 'L', $fill, '', 1);
-                TCPDF::SetFont('helvetica', '', 10);
+                $values[] = $this->storageLabel($orderedItem);
             }
 
-            TCPDF::Cell($columns[count($columns) - 2]['width'], 7, $orderedItem->quantity, 1, 0, 'C', $fill);
-            TCPDF::Cell($columns[count($columns) - 1]['width'], 7, '', 1, 1, 'C', $fill);
+            $values[] = $orderedItem->quantity;
+            $values[] = '';
+            $fontSizes = $isStorageEnabled ? [10, 10, 8, 10, 10] : [10, 10, 10, 10];
+            $this->pdf->renderTableRow(
+                $columns,
+                $values,
+                backgroundColor: $fill ? 'rgb(250,250,250)' : null,
+                fontSizes: $fontSizes,
+            );
             $fill = ! $fill;
         }
 
