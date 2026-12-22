@@ -10,6 +10,7 @@ use App\Http\Controllers\FileStorageConnectionController;
 use App\Http\Controllers\HitobitoAccessRuleController;
 use App\Http\Controllers\HitobitoTestController;
 use App\Http\Controllers\ImpersonationController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ItemCollectionController;
 use App\Http\Controllers\ItemContentController;
 use App\Http\Controllers\ItemController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\OverwatchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\StorageUnitController;
+use App\Http\Controllers\StorageUnitTypeController;
 use App\Http\Controllers\UserController;
 use App\Models\Order;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +62,9 @@ Route::middleware('auth')->group(function () {
     Route::post('item-groups/reorder', [ItemGroupController::class, 'reorder'])->name('item-groups.reorder');
     Route::resource('item-groups', ItemGroupController::class)->except(['show']);
     Route::resource('items', ItemController::class);
+    Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::get('inventory/{item}', [InventoryController::class, 'show'])->name('inventory.show');
+    Route::post('inventory/{item}', [InventoryController::class, 'store'])->name('inventory.store');
     Route::resource('item-collections', ItemCollectionController::class)->middleware('component:item_collections');
     Route::middleware('component:item_contents')->group(function () {
         Route::post('items/{item}/contents', [ItemContentController::class, 'store'])->name('items.contents.store');
@@ -68,6 +73,7 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('component:storage')->group(function () {
         Route::resource('storage-units', StorageUnitController::class);
+        Route::resource('storage-unit-types', StorageUnitTypeController::class)->except(['show']);
         Route::get('storage-units/{storageUnit}/labels', [LabelController::class, 'storageUnit'])->name('labels.storage-unit');
         Route::get('labels/items', [LabelController::class, 'items'])->name('labels.items');
         Route::post('item-stocks', [ItemStockController::class, 'store'])->name('item-stocks.store');

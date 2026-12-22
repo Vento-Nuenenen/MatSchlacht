@@ -23,7 +23,12 @@
                     <tbody>
                         @foreach($item->stocks as $stock)
                             <tr>
-                                <td><a href="{{ route('storage-units.show', $stock->storageUnit) }}" class="text-decoration-none">{{ $stock->storageUnit->path() }}</a></td>
+                                <td>
+                                    <a href="{{ route('storage-units.show', $stock->storageUnit) }}" class="text-decoration-none">{{ $stock->storageUnit->path() }}</a>
+                                    @if($stock->storageUnit->storageUnitType)
+                                        <span class="badge bg-info ms-1">{{ $stock->storageUnit->storageUnitType->name }}</span>
+                                    @endif
+                                </td>
                                 <td class="text-center">
                                     @can('edit storage')
                                         <form method="POST" action="{{ route('item-stocks.update', $stock) }}" class="d-flex gap-1 justify-content-center">

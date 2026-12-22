@@ -23,6 +23,9 @@
                                 <code class="fs-6 ms-1">{{ $storageUnit->code }}</code>
                             @endunless
                             <span class="badge bg-secondary ms-1 fs-6 fw-normal">{{ $storageUnit->level->label() }}</span>
+                            @if($storageUnit->storageUnitType)
+                                <span class="badge bg-info ms-1 fs-6 fw-normal">{{ $storageUnit->storageUnitType->name }}</span>
+                            @endif
                         </span>
                         <div class="d-flex flex-wrap gap-1">
                             <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#labelModal">
@@ -71,6 +74,9 @@
                                                     <a href="{{ route('storage-units.show', $child) }}" class="fw-semibold text-decoration-none">
                                                         <i class="fa {{ $child->level->icon() }} text-muted me-1"></i>{{ $child->name }}
                                                     </a>
+                                                    @if($child->storageUnitType)
+                                                        <span class="badge bg-info ms-1">{{ $child->storageUnitType->name }}</span>
+                                                    @endif
                                                     @unless($child->level->holdsStock())
                                                         <code class="small ms-1">{{ $child->code }}</code>
                                                     @endunless

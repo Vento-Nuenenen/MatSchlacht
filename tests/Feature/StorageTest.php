@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderedItem;
 use App\Models\Setting;
 use App\Models\StorageUnit;
+use App\Models\StorageUnitType;
 use App\Models\User;
 use App\Services\ComponentManager;
 use App\Services\Pdf\OrderSheetPdf;
@@ -57,6 +58,115 @@ test('the materialwart can build the storage hierarchy', function () {
         ->get(route('storage-units.index'))
         ->assertSuccessful()
         ->assertSeeInOrder(['Pfadiheim', 'Keller']);
+});
+
+test('the materialwart can create rename and delete storage unit types', function () {
+    $this->actingAs($this->materialwart)
+        ->post(route('storage-unit-types.store'), ['name' => 'Kiste'])
+        ->assertRedirect(route('storage-unit-types.index'));
+
+    $storageUnitType = StorageUnitType::where('name', 'Kiste')->sole();
+
+    $this->actingAs($this->materialwart)
+        ->put(route('storage-unit-types.update', $storageUnitType), ['name' => 'Sack'])
+        ->assertRedirect(route('storage-unit-types.index'));
+
+    $this->assertDatabaseHas('storage_unit_types', ['id' => $storageUnitType->id, 'name' => 'Sack']);
+
+    $this->actingAs($this->materialwart)
+        ->delete(route('storage-unit-types.destroy', $storageUnitType))
+        ->assertRedirect(route('storage-unit-types.index'));
+
+    $this->assertDatabaseMissing('storage_unit_types', ['id' => $storageUnitType->id]);
+});
+
+test('a storage unit type can only be assigned to a bin', function () {
+    $storageUnitType = StorageUnitType::factory()->create(['name' => 'Kiste']);
+    $bin = StorageUnit::factory()->bin()->create();
+
+    $this->actingAs($this->materialwart)
+        ->put(route('storage-units.update', $bin), [
+            'parent_id' => $bin->parent_id,
+            'storage_unit_type_id' => $storageUnitType->id,
+        ])
+        ->assertRedirect(route('storage-units.show', $bin))
+        ->assertSessionHasNoErrors();
+
+    expect($bin->fresh()->storage_unit_type_id)->toBe($storageUnitType->id);
+
+    $locationResponse = $this->actingAs($this->materialwart)
+        ->post(route('storage-units.store'), [
+            'level' => 'location',
+            'name' => 'Materialraum',
+            'storage_unit_type_id' => $storageUnitType->id,
+        ]);
+
+    $location = StorageUnit::where('name', 'Materialraum')->sole();
+    $locationResponse->assertRedirect(route('storage-units.show', $location))->assertSessionHasNoErrors();
+
+    expect($location->storage_unit_type_id)->toBeNull();
+});
+
+test('an unknown storage unit type is rejected for a bin', function () {
+    $bin = StorageUnit::factory()->bin()->create();
+
+    $this->actingAs($this->materialwart)
+        ->put(route('storage-units.update', $bin), [
+            'parent_id' => $bin->parent_id,
+            'storage_unit_type_id' => 999999,
+        ])
+        ->assertSessionHasErrors('storage_unit_type_id');
+
+    expect($bin->fresh()->storage_unit_type_id)->toBeNull();
+});
+
+test('a storage unit type cannot be deleted while a bin uses it', function () {
+    $storageUnitType = StorageUnitType::factory()->create(['name' => 'Kiste']);
+    StorageUnit::factory()->bin()->create(['storage_unit_type_id' => $storageUnitType->id]);
+
+    $this->actingAs($this->materialwart)
+        ->delete(route('storage-unit-types.destroy', $storageUnitType))
+        ->assertSessionHas('error');
+
+    $this->assertModelExists($storageUnitType);
+});
+
+test('leaders can view storage unit types but cannot create them', function () {
+    $this->actingAs($this->leader)
+        ->get(route('storage-unit-types.index'))
+        ->assertSuccessful();
+
+    $this->actingAs($this->leader)
+        ->post(route('storage-unit-types.store'), ['name' => 'Kiste'])
+        ->assertForbidden();
+
+    $this->assertDatabaseMissing('storage_unit_types', ['name' => 'Kiste']);
+});
+
+test('storage views show the assigned storage unit type', function () {
+    $storageUnitType = StorageUnitType::factory()->create(['name' => 'Kiste']);
+    $bin = StorageUnit::factory()->bin()->create(['storage_unit_type_id' => $storageUnitType->id]);
+
+    $this->actingAs($this->materialwart)
+        ->get(route('storage-units.index'))
+        ->assertSuccessful()
+        ->assertSee('Kiste');
+
+    $this->actingAs($this->materialwart)
+        ->get(route('storage-units.show', $bin))
+        ->assertSuccessful()
+        ->assertSee('Kiste');
+});
+
+test('storage unit type names are escaped in the storage type list', function () {
+    $name = 'Kiste <script>alert("xss")</script>';
+    StorageUnitType::factory()->create(['name' => $name]);
+
+    $this->actingAs($this->leader)
+        ->get(route('storage-unit-types.index'))
+        ->assertSuccessful()
+        ->assertSee($name)
+        ->assertDontSee('<script>alert("xss")</script>', false);
 });
 
 test('a storage unit has to be placed directly below the next higher level', function (string $level, Closure $parent) {
@@ -160,13 +270,16 @@ test('only empty storage units can be deleted', function () {
 });
 
 test('the item page shows where the item is stored', function () {
-    $stock = ItemStock::factory()->create();
+    $storageUnitType = StorageUnitType::factory()->create(['name' => 'Kiste']);
+    $bin = StorageUnit::factory()->bin()->create(['storage_unit_type_id' => $storageUnitType->id]);
+    $stock = ItemStock::factory()->create(['storage_unit_id' => $bin->id]);
     $path = $stock->storageUnit->path();
 
     $this->actingAs($this->leader)
         ->get(route('items.show', $stock->item))
         ->assertSuccessful()
-        ->assertSee($path);
+        ->assertSee($path)
+        ->assertSee('Kiste');
 });
 
 test('the storage pages render for the materialwart', function () {

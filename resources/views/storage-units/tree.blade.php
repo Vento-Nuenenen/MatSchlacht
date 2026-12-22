@@ -8,6 +8,9 @@
                     <code class="small ms-1">{{ $unit->code }}</code>
                 @endunless
             </a>
+            @if($unit->storageUnitType)
+                <span class="badge bg-info ms-1">{{ $unit->storageUnitType->name }}</span>
+            @endif
             @if($unit->level->holdsStock())
                 <span class="badge bg-light text-dark border ms-1">{{ __(':stocks_count Material', ['stocks_count' => $unit->stocks_count]) }}</span>
             @endif
