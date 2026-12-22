@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "11b2c21ecbe4d60f96a20a7afa99334f",
+    "content-hash": "370ecbd6ebb1ffca9c01197c5e91b595",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -864,7 +864,8 @@
                 "issues": "https://github.com/googleapis/php-jwt/issues",
                 "source": "https://github.com/googleapis/php-jwt/tree/v7.3.1"
             },
-            "time": "2026-12-16T02:48:32+00:00"
+            "time": "2026-12-16T02:48:32+00:00",
+            "published-time": "2026-12-16T02:57:56+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -5352,20 +5353,21 @@
                 "issues": "https://github.com/socialiteproviders/manager/issues",
                 "source": "https://github.com/socialiteproviders/manager"
             },
-            "time": "2026-08-16T00:16:22+00:00"
+            "time": "2026-08-16T00:16:22+00:00",
+            "published-time": "2026-08-16T00:17:25+00:00"
         },
         {
             "name": "socialiteproviders/microsoft",
-            "version": "4.14.1",
+            "version": "5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SocialiteProviders/Microsoft.git",
-                "reference": "7e270e8bcc0916c66954011c1579848b602ecb1b"
+                "reference": "5079be92eec88ba9455e8d9390b18c35640fa4b6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SocialiteProviders/Microsoft/zipball/7e270e8bcc0916c66954011c1579848b602ecb1b",
-                "reference": "7e270e8bcc0916c66954011c1579848b602ecb1b",
+                "url": "https://api.github.com/repos/SocialiteProviders/Microsoft/zipball/5079be92eec88ba9455e8d9390b18c35640fa4b6",
+                "reference": "5079be92eec88ba9455e8d9390b18c35640fa4b6",
                 "shasum": ""
             },
             "require": {
@@ -5402,7 +5404,8 @@
                 "issues": "https://github.com/socialiteproviders/providers/issues",
                 "source": "https://github.com/socialiteproviders/providers"
             },
-            "time": "2026-12-13T06:18:48+00:00"
+            "time": "2026-12-19T10:06:32+00:00",
+            "published-time": "2026-12-19T10:18:58+00:00"
         },
         {
             "name": "spatie/laravel-model-states",
