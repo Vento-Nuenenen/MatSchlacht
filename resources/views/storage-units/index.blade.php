@@ -7,11 +7,14 @@
                 <div class="card shadow-sm">
                     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <span class="h5 mb-0">{{ __('Lager') }}</span>
-                        @can('create storage')
-                            <a href="{{ route('storage-units.create') }}" class="btn btn-info btn-sm">
-                                <i class="fa fa-plus me-1"></i> {{ __('Neuer Lagerort') }}
-                            </a>
-                        @endcan
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('storage-unit-types.index') }}" class="btn btn-outline-secondary btn-sm">{{ __('Lagerplatztypen') }}</a>
+                            @can('create storage')
+                                <a href="{{ route('storage-units.create') }}" class="btn btn-info btn-sm">
+                                    <i class="fa fa-plus me-1"></i> {{ __('Neuer Lagerort') }}
+                                </a>
+                            @endcan
+                        </div>
                     </div>
                     <div class="card-body">
                         @if($locations->isEmpty())

@@ -47,6 +47,7 @@ class StoreStorageUnitRequest extends FormRequest
             'parent_id' => ['nullable', 'integer', 'exists:storage_units,id'],
             'name' => [Rule::excludeIf($isBin), 'required', 'string', 'max:255'],
             'code' => [Rule::excludeIf($isBin), 'nullable', 'string', 'max:'.StorageCodeGenerator::MAX_LENGTH, 'regex:/^[A-Z0-9]+$/', $this->uniqueCodeRule()],
+            'storage_unit_type_id' => [Rule::excludeIf(fn (): bool => ! $isBin()), 'nullable', 'integer', 'exists:storage_unit_types,id'],
             'description' => ['nullable', 'string', 'max:2000'],
         ];
     }
@@ -88,6 +89,7 @@ class StoreStorageUnitRequest extends FormRequest
             'parent_id' => __('Übergeordnete Lagereinheit'),
             'name' => __('Bezeichnung'),
             'code' => __('Code'),
+            'storage_unit_type_id' => __('Typ'),
             'description' => __('Beschreibung'),
         ];
     }

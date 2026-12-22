@@ -7,6 +7,7 @@ use App\Http\Requests\StoreStorageUnitRequest;
 use App\Http\Requests\UpdateStorageUnitRequest;
 use App\Models\Item;
 use App\Models\StorageUnit;
+use App\Models\StorageUnitType;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class StorageUnitController extends Controller
     public function index(): View
     {
         $locations = StorageUnit::ofLevel(StorageLevel::Location)
-            ->with([StorageUnit::DESCENDANTS => fn ($query) => $query->withCount('stocks')])
+            ->with([StorageUnit::DESCENDANTS => fn ($query) => $query->with('storageUnitType')->withCount('stocks')])
             ->orderBy('name')
             ->get();
 
@@ -46,6 +47,7 @@ class StorageUnitController extends Controller
             'storageUnit' => new StorageUnit(['level' => $level, 'parent_id' => $parent?->id]),
             'level' => $level,
             'parentOptions' => $this->parentOptions($level),
+            'storageUnitTypes' => $level->holdsStock() ? StorageUnitType::query()->orderBy('name')->get() : new Collection,
         ]);
     }
 
@@ -65,8 +67,8 @@ class StorageUnitController extends Controller
      */
     public function show(StorageUnit $storageUnit): View
     {
-        $storageUnit->load([StorageUnit::ANCESTORS, 'stocks.item.itemGroup']);
-        $storageUnit->load(['children' => fn ($query) => $query->withCount(['children', 'stocks'])]);
+        $storageUnit->load([StorageUnit::ANCESTORS, 'storageUnitType', 'stocks.item.itemGroup']);
+        $storageUnit->load(['children' => fn ($query) => $query->with('storageUnitType')->withCount(['children', 'stocks'])]);
 
         $items = $storageUnit->level->holdsStock()
             ? Item::whereNotIn('id', $storageUnit->stocks->pluck('item_id'))->orderBy('name')->get()
@@ -84,6 +86,7 @@ class StorageUnitController extends Controller
             'storageUnit' => $storageUnit,
             'level' => $storageUnit->level,
             'parentOptions' => $this->parentOptions($storageUnit->level),
+            'storageUnitTypes' => $storageUnit->level->holdsStock() ? StorageUnitType::query()->orderBy('name')->get() : new Collection,
         ]);
     }
 

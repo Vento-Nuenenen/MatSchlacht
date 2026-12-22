@@ -72,7 +72,7 @@ class ItemController extends Controller
      */
     public function show(Item $item, MaintenanceService $maintenance): Factory|View
     {
-        $item->load(['itemGroup', 'contents', 'stocks.storageUnit.'.StorageUnit::ANCESTORS, 'procurements.attachments', 'maintenances.user', 'maintenances.attachments', 'latestMaintenance']);
+        $item->load(['itemGroup', 'contents', 'stocks.storageUnit.'.StorageUnit::ANCESTORS, 'stocks.storageUnit.storageUnitType', 'procurements.attachments', 'maintenances.user', 'maintenances.attachments', 'latestMaintenance']);
         $maintenanceStatus = $maintenance->status($item);
 
         return view('item.show', compact('item', 'maintenanceStatus'));
@@ -85,7 +85,7 @@ class ItemController extends Controller
     {
         $itemGroups = ItemGroup::all();
         $allContentNames = ItemContent::distinct()->pluck('name');
-        $item->load(['stocks.storageUnit.'.StorageUnit::ANCESTORS, 'procurements.attachments', 'maintenances.user', 'maintenances.attachments', 'latestMaintenance']);
+        $item->load(['stocks.storageUnit.'.StorageUnit::ANCESTORS, 'stocks.storageUnit.storageUnitType', 'procurements.attachments', 'maintenances.user', 'maintenances.attachments', 'latestMaintenance']);
         $maintenanceStatus = $maintenance->status($item);
 
         $binOptions = $this->components->isEnabled('storage')

@@ -8,6 +8,9 @@
                     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <span class="h5 mb-0">{{ __('Material') }}</span>
                         <div class="d-flex flex-wrap gap-1">
+                            <a href="{{ route('inventory.index') }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fa fa-clipboard-check me-1"></i> {{ __('Inventur') }}
+                            </a>
                             @component_enabled('storage')
                                 <button type="submit" form="item-label-form" class="btn btn-outline-dark btn-sm">
                                     <i class="fa fa-print me-1"></i> {{ __('Etiketten für Auswahl') }}

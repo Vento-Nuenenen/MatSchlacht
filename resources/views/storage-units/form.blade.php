@@ -20,6 +20,15 @@
         @endif
 
         @if($level->holdsStock())
+            <div class="mb-3">
+                <label for="storage_unit_type_id" class="form-label fw-semibold">{{ __('Typ') }} <span class="text-muted fw-normal">{{ __('(optional)') }}</span></label>
+                <select class="form-select" id="storage_unit_type_id" name="storage_unit_type_id">
+                    <option value="">{{ __('Kein Typ') }}</option>
+                    @foreach($storageUnitTypes as $storageUnitType)
+                        <option value="{{ $storageUnitType->id }}" @selected(old('storage_unit_type_id', $storageUnit->storage_unit_type_id) == $storageUnitType->id)>{{ $storageUnitType->name }}</option>
+                    @endforeach
+                </select>
+            </div>
             <p class="text-muted small mb-3">
                 @if($storageUnit->exists)
                     {{ __('Bezeichnung:') }} <code>{{ $storageUnit->name }}</code>.

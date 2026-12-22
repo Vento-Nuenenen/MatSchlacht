@@ -43,6 +43,9 @@
                                     @else
                                         <span>{{ $stock->storageUnit->path() }}</span>
                                     @endcan
+                                    @if($stock->storageUnit->storageUnitType)
+                                        <span class="badge bg-info">{{ $stock->storageUnit->storageUnitType->name }}</span>
+                                    @endif
                                     <span class="badge bg-secondary">{{ $stock->quantity }}</span>
                                 </li>
                             @empty

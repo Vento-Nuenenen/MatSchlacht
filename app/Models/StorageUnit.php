@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property int|null $parent_id
+ * @property int|null $storage_unit_type_id
  * @property StorageLevel $level
  * @property string $name
  * @property string $code
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable([
     'parent_id',
+    'storage_unit_type_id',
     'level',
     'name',
     'code',
@@ -60,6 +62,14 @@ class StorageUnit extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(StorageUnit::class, 'parent_id');
+    }
+
+    /**
+     * @return BelongsTo<StorageUnitType, $this>
+     */
+    public function storageUnitType(): BelongsTo
+    {
+        return $this->belongsTo(StorageUnitType::class);
     }
 
     /**
