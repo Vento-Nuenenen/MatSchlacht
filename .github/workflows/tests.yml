@@ -14,12 +14,18 @@ on:
       - master
       - workos
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
   ci:
     runs-on: ubuntu-latest
+    env:
+      XDEBUG_MODE: off
     strategy:
       matrix:
         php-version: ['8.4', '8.5']
@@ -35,7 +41,7 @@ jobs:
         with:
             php-version: ${{ matrix.php-version }}
             tools: composer:v2
-            coverage: xdebug
+            coverage: ${{ matrix.php-version == '8.5' && 'xdebug' || 'none' }}
 
       - name: Get Composer Cache Directory
         id: composer-cache
@@ -57,7 +63,7 @@ jobs:
             cache: 'npm'
 
       - name: Install Node Dependencies
-        run: npm i
+        run: npm ci --no-audit --no-fund
 
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
@@ -71,8 +77,26 @@ jobs:
       - name: Build Assets
         run: npm run build
 
+      - name: Restore PHPStan result cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .phpstan/cache
+          key: ${{ runner.os }}-phpstan-${{ matrix.php-version }}-${{ hashFiles('composer.lock', 'phpstan.neon') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-phpstan-${{ matrix.php-version }}-${{ hashFiles('composer.lock', 'phpstan.neon') }}-
+
       - name: Run Type Analysis
+        id: phpstan
+        env:
+          XDEBUG_MODE: off
         run: composer types:check
+
+      - name: Save PHPStan result cache
+        if: ${{ !cancelled() && steps.phpstan.outcome != 'skipped' }}
+        uses: actions/cache/save@v6
+        with:
+          path: .phpstan/cache
+          key: ${{ runner.os }}-phpstan-${{ matrix.php-version }}-${{ hashFiles('composer.lock', 'phpstan.neon') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Tests
         if: matrix.php-version != '8.5'
@@ -80,6 +104,8 @@ jobs:
 
       - name: Tests with coverage
         if: matrix.php-version == '8.5'
+        env:
+          XDEBUG_MODE: coverage
         run: vendor/bin/pest --coverage-clover=coverage.xml
 
       - name: Create coverage badge
@@ -110,6 +136,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
             php-version: '8.5'
+            coverage: none
 
       - name: Download coverage badge
         continue-on-error: true

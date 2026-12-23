@@ -9,6 +9,8 @@ parameters:
         - database/
         - routes/
 
+    tmpDir: .phpstan/cache
+
     level: 7
 
     reportUnmatchedIgnoredErrors: false

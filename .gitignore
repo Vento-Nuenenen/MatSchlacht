@@ -1,4 +1,5 @@
 /.phpunit.cache
+/.phpstan/cache/
 /bootstrap/ssr
 /node_modules
 /public/fonts-manifest.dev.json
