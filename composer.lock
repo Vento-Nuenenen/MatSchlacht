@@ -5420,16 +5420,16 @@
         },
         {
             "name": "spatie/laravel-model-states",
-            "version": "2.14.4",
+            "version": "2.14.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-model-states.git",
-                "reference": "f5ea19e6ebd45c9130769742f46957011f8435cf"
+                "reference": "93e6ca2eb2237aaaec110a272095e06b2f2a315e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-model-states/zipball/f5ea19e6ebd45c9130769742f46957011f8435cf",
-                "reference": "f5ea19e6ebd45c9130769742f46957011f8435cf",
+                "url": "https://api.github.com/repos/spatie/laravel-model-states/zipball/93e6ca2eb2237aaaec110a272095e06b2f2a315e",
+                "reference": "93e6ca2eb2237aaaec110a272095e06b2f2a315e",
                 "shasum": ""
             },
             "require": {
@@ -5485,7 +5485,7 @@
                 "state"
             ],
             "support": {
-                "source": "https://github.com/spatie/laravel-model-states/tree/2.14.4"
+                "source": "https://github.com/spatie/laravel-model-states/tree/2.14.7"
             },
             "funding": [
                 {
@@ -5497,8 +5497,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-18T10:15:55+00:00",
-            "published-time": "2026-12-18T10:16:12+00:00"
+            "time": "2026-12-24T12:32:33+00:00",
+            "published-time": "2026-12-24T12:33:09+00:00"
         },
         {
             "name": "spatie/laravel-package-tools",
